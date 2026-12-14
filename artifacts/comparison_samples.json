@@ -1,0 +1,252 @@
+[
+    {
+        "case_code": "CASE-001",
+        "features": {
+            "Admission grade": 122.4,
+            "Previous qualification (grade)": 135.0,
+            "Age at enrollment": 19.0,
+            "Curricular units 1st sem (enrolled)": 5.0,
+            "Curricular units 1st sem (approved)": 5.0,
+            "Curricular units 1st sem (grade)": 10.875,
+            "Tuition fees up to date": 1.0,
+            "Debtor": 1.0,
+            "Scholarship holder": 0.0,
+            "Daytime/evening attendance": 1.0
+        },
+        "actual_label": 0,
+        "baseline_prediction": 0,
+        "active_prediction": 1,
+        "baseline_risk": 0.4756252250699344,
+        "active_risk": 0.5989883248421164,
+        "explanation": [
+            {
+                "Feature": "Debtor",
+                "Value": 1.0,
+                "SHAP Value": 1.2525198284719308,
+                "Absolute SHAP": 1.2525198284719308,
+                "Direction": "Increase Risk"
+            },
+            {
+                "Feature": "Scholarship holder",
+                "Value": 0.0,
+                "SHAP Value": 0.5503016744180601,
+                "Absolute SHAP": 0.5503016744180601,
+                "Direction": "Increase Risk"
+            },
+            {
+                "Feature": "Curricular units 1st sem (approved)",
+                "Value": 5.0,
+                "SHAP Value": -0.4824026130230417,
+                "Absolute SHAP": 0.4824026130230417,
+                "Direction": "Decrease Risk"
+            },
+            {
+                "Feature": "Age at enrollment",
+                "Value": 19.0,
+                "SHAP Value": -0.2935976610382275,
+                "Absolute SHAP": 0.2935976610382275,
+                "Direction": "Decrease Risk"
+            }
+        ]
+    },
+    {
+        "case_code": "CASE-002",
+        "features": {
+            "Admission grade": 105.5,
+            "Previous qualification (grade)": 133.1,
+            "Age at enrollment": 33.0,
+            "Curricular units 1st sem (enrolled)": 6.0,
+            "Curricular units 1st sem (approved)": 5.0,
+            "Curricular units 1st sem (grade)": 13.2,
+            "Tuition fees up to date": 1.0,
+            "Debtor": 1.0,
+            "Scholarship holder": 0.0,
+            "Daytime/evening attendance": 1.0
+        },
+        "actual_label": 1,
+        "baseline_prediction": 0,
+        "active_prediction": 1,
+        "baseline_risk": 0.47134890254135414,
+        "active_risk": 0.5455864019632494,
+        "explanation": [
+            {
+                "Feature": "Debtor",
+                "Value": 1.0,
+                "SHAP Value": 1.2886566414667755,
+                "Absolute SHAP": 1.2886566414667755,
+                "Direction": "Increase Risk"
+            },
+            {
+                "Feature": "Curricular units 1st sem (approved)",
+                "Value": 5.0,
+                "SHAP Value": -0.7427553922323277,
+                "Absolute SHAP": 0.7427553922323277,
+                "Direction": "Decrease Risk"
+            },
+            {
+                "Feature": "Scholarship holder",
+                "Value": 0.0,
+                "SHAP Value": 0.5592927228249197,
+                "Absolute SHAP": 0.5592927228249197,
+                "Direction": "Increase Risk"
+            },
+            {
+                "Feature": "Tuition fees up to date",
+                "Value": 1.0,
+                "SHAP Value": -0.32649139589070575,
+                "Absolute SHAP": 0.32649139589070575,
+                "Direction": "Decrease Risk"
+            }
+        ]
+    },
+    {
+        "case_code": "CASE-003",
+        "features": {
+            "Admission grade": 130.0,
+            "Previous qualification (grade)": 130.0,
+            "Age at enrollment": 26.0,
+            "Curricular units 1st sem (enrolled)": 10.0,
+            "Curricular units 1st sem (approved)": 8.0,
+            "Curricular units 1st sem (grade)": 12.666666666666666,
+            "Tuition fees up to date": 1.0,
+            "Debtor": 0.0,
+            "Scholarship holder": 0.0,
+            "Daytime/evening attendance": 0.0
+        },
+        "actual_label": 0,
+        "baseline_prediction": 0,
+        "active_prediction": 1,
+        "baseline_risk": 0.39455878850263565,
+        "active_risk": 0.5886900700510979,
+        "explanation": [
+            {
+                "Feature": "Curricular units 1st sem (approved)",
+                "Value": 8.0,
+                "SHAP Value": -1.2665405377417678,
+                "Absolute SHAP": 1.2665405377417678,
+                "Direction": "Decrease Risk"
+            },
+            {
+                "Feature": "Curricular units 1st sem (enrolled)",
+                "Value": 10.0,
+                "SHAP Value": 1.1139559884083143,
+                "Absolute SHAP": 1.1139559884083143,
+                "Direction": "Increase Risk"
+            },
+            {
+                "Feature": "Age at enrollment",
+                "Value": 26.0,
+                "SHAP Value": 0.9560071839797796,
+                "Absolute SHAP": 0.9560071839797796,
+                "Direction": "Increase Risk"
+            },
+            {
+                "Feature": "Scholarship holder",
+                "Value": 0.0,
+                "SHAP Value": 0.4863271906096988,
+                "Absolute SHAP": 0.4863271906096988,
+                "Direction": "Increase Risk"
+            }
+        ]
+    },
+    {
+        "case_code": "CASE-004",
+        "features": {
+            "Admission grade": 162.5,
+            "Previous qualification (grade)": 159.0,
+            "Age at enrollment": 19.0,
+            "Curricular units 1st sem (enrolled)": 0.0,
+            "Curricular units 1st sem (approved)": 0.0,
+            "Curricular units 1st sem (grade)": 0.0,
+            "Tuition fees up to date": 1.0,
+            "Debtor": 0.0,
+            "Scholarship holder": 0.0,
+            "Daytime/evening attendance": 1.0
+        },
+        "actual_label": 1,
+        "baseline_prediction": 0,
+        "active_prediction": 1,
+        "baseline_risk": 0.42024452646935795,
+        "active_risk": 0.5357447957668323,
+        "explanation": [
+            {
+                "Feature": "Curricular units 1st sem (approved)",
+                "Value": 0.0,
+                "SHAP Value": 2.6516113709715836,
+                "Absolute SHAP": 2.6516113709715836,
+                "Direction": "Increase Risk"
+            },
+            {
+                "Feature": "Curricular units 1st sem (enrolled)",
+                "Value": 0.0,
+                "SHAP Value": -1.8818183609342227,
+                "Absolute SHAP": 1.8818183609342227,
+                "Direction": "Decrease Risk"
+            },
+            {
+                "Feature": "Curricular units 1st sem (grade)",
+                "Value": 0.0,
+                "SHAP Value": 0.3358596926388666,
+                "Absolute SHAP": 0.3358596926388666,
+                "Direction": "Increase Risk"
+            },
+            {
+                "Feature": "Tuition fees up to date",
+                "Value": 1.0,
+                "SHAP Value": -0.284889685648745,
+                "Absolute SHAP": 0.284889685648745,
+                "Direction": "Decrease Risk"
+            }
+        ]
+    },
+    {
+        "case_code": "CASE-005",
+        "features": {
+            "Admission grade": 116.7,
+            "Previous qualification (grade)": 120.0,
+            "Age at enrollment": 20.0,
+            "Curricular units 1st sem (enrolled)": 5.0,
+            "Curricular units 1st sem (approved)": 3.0,
+            "Curricular units 1st sem (grade)": 12.333333333333334,
+            "Tuition fees up to date": 1.0,
+            "Debtor": 0.0,
+            "Scholarship holder": 0.0,
+            "Daytime/evening attendance": 1.0
+        },
+        "actual_label": 0,
+        "baseline_prediction": 1,
+        "active_prediction": 0,
+        "baseline_risk": 0.5447891304819442,
+        "active_risk": 0.49782189193440796,
+        "explanation": [
+            {
+                "Feature": "Curricular units 1st sem (approved)",
+                "Value": 3.0,
+                "SHAP Value": 1.9015756891449487,
+                "Absolute SHAP": 1.9015756891449487,
+                "Direction": "Increase Risk"
+            },
+            {
+                "Feature": "Tuition fees up to date",
+                "Value": 1.0,
+                "SHAP Value": -0.5662533996270032,
+                "Absolute SHAP": 0.5662533996270032,
+                "Direction": "Decrease Risk"
+            },
+            {
+                "Feature": "Curricular units 1st sem (enrolled)",
+                "Value": 5.0,
+                "SHAP Value": -0.4571263028907457,
+                "Absolute SHAP": 0.4571263028907457,
+                "Direction": "Decrease Risk"
+            },
+            {
+                "Feature": "Age at enrollment",
+                "Value": 20.0,
+                "SHAP Value": -0.42725328619868497,
+                "Absolute SHAP": 0.42725328619868497,
+                "Direction": "Decrease Risk"
+            }
+        ]
+    }
+]
