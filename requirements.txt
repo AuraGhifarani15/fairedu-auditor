@@ -1,8 +1,0 @@
--r artifacts/requirements-ml.txt
-streamlit
-plotly
-fastapi
-uvicorn
-sqlalchemy
-requests
-pydantic>=2,<3
