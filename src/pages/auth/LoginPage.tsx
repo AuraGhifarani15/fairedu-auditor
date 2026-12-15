@@ -5,7 +5,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useBranding } from "../../context/BrandingContext";
 import { useToast } from "../../context/ToastContext";
 import { AuthSplitLayout } from "../../components/AuthSplitLayout";
-import { BrandLogo, ErrorAlert } from "../../components/ui";
+import { ErrorAlert } from "../../components/ui";
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -52,10 +52,6 @@ export function LoginPage() {
     <AuthSplitLayout
       footerText={`${branding.app_name} · Portal Layanan Pendampingan Mahasiswa`}
     >
-      <div className="mb-6">
-        <BrandLogo size={54} />
-      </div>
-
       <h1 className="text-3xl font-bold text-slate-800">Masuk</h1>
       <p className="text-xs sm:text-sm text-slate-500 mt-1.5">
         Selamat datang di {branding.app_name} · {branding.institution_name}
