@@ -60,6 +60,7 @@ export function NotificationBell({
   const location = useLocation();
   const navigate = useNavigate();
   const containerRef = useRef<HTMLDivElement>(null);
+  const lastFetchedAtRef = useRef(0);
 
   const [open, setOpen] = useState(false);
   const [logs, setLogs] = useState<ActivityLog[]>([]);
@@ -96,6 +97,7 @@ export function NotificationBell({
       } else {
         setSeenId(stored);
       }
+      lastFetchedAtRef.current = Date.now();
     } catch {
       // Abaikan gangguan sementara agar topbar tetap stabil
     }
@@ -103,7 +105,7 @@ export function NotificationBell({
 
   useEffect(() => {
     void loadNotifications();
-  }, [loadNotifications, location.pathname]);
+  }, [loadNotifications]);
 
   useEffect(() => {
     const handleChanged = () => {
@@ -166,7 +168,12 @@ export function NotificationBell({
         type="button"
         onClick={() => {
           const nextOpen = !open;
-          if (nextOpen) onOpen?.();
+          if (nextOpen) {
+            onOpen?.();
+            if (Date.now() - lastFetchedAtRef.current > 30_000) {
+              void loadNotifications();
+            }
+          }
           setOpen(nextOpen);
         }}
         className="relative p-2 rounded-xl text-slate-500 hover:bg-slate-100 transition-colors cursor-pointer"

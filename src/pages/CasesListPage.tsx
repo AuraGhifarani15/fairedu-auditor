@@ -28,7 +28,6 @@ import {
   PaginationBar,
   StatusBadge,
 } from "../components/ui";
-import { AlertSirenIcon } from "../components/icons";
 
 export function CasesListPage() {
   const { user } = useAuth();
@@ -348,11 +347,6 @@ export function CasesListPage() {
                           <StatusBadge
                             label={`${formatPct(item.risk_probability)} · ${item.prediction === 1 ? "Prioritas" : "Rendah"}`}
                             tone={item.prediction === 1 ? "red" : "green"}
-                            icon={
-                              item.prediction === 1 ? (
-                                <AlertSirenIcon className="w-3.5 h-3.5 shrink-0" />
-                              ) : undefined
-                            }
                           />
                         </td>
                         <td className="py-3 px-3 text-slate-700">

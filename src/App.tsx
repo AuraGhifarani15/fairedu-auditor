@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { BrandingProvider } from "./context/BrandingContext";
 import { AuthProvider } from "./context/AuthContext";
@@ -7,6 +8,7 @@ import {
   RequireAuth,
   RequireRoles,
 } from "./components/RouteGuards";
+import { LoadingBlock } from "./components/ui";
 import { AppLayout } from "./layouts/AppLayout";
 
 import { LoginPage } from "./pages/auth/LoginPage";
@@ -20,19 +22,47 @@ import { CasesListPage } from "./pages/CasesListPage";
 import { CaseDetailPage } from "./pages/CaseDetailPage";
 import { SimulatorPage } from "./pages/SimulatorPage";
 import { CorrectionRequestsPage } from "./pages/CorrectionRequestsPage";
-import { BatchUploadPage } from "./pages/BatchUploadPage";
-import { ModelEvaluationPage } from "./pages/ModelEvaluationPage";
-import { MitigationImpactPage } from "./pages/MitigationImpactPage";
-import { ReportsPage } from "./pages/ReportsPage";
-import { MasterUnitsPage } from "./pages/MasterUnitsPage";
-import { MasterPeriodsPage } from "./pages/MasterPeriodsPage";
-import { UsersManagementPage } from "./pages/UsersManagementPage";
 import { ProfilePage } from "./pages/ProfilePage";
 
-import { AdminBrandingPage } from "./pages/admin/AdminBrandingPage";
-import { AdminRolesPage } from "./pages/admin/AdminRolesPage";
-import { AdminActivityLogsPage } from "./pages/admin/AdminActivityLogsPage";
-import { AdminSystemHealthPage } from "./pages/admin/AdminSystemHealthPage";
+const BatchUploadPage = lazy(() =>
+  import("./pages/BatchUploadPage").then((m) => ({ default: m.BatchUploadPage })),
+);
+const ModelEvaluationPage = lazy(() =>
+  import("./pages/ModelEvaluationPage").then((m) => ({ default: m.ModelEvaluationPage })),
+);
+const MitigationImpactPage = lazy(() =>
+  import("./pages/MitigationImpactPage").then((m) => ({
+    default: m.MitigationImpactPage,
+  })),
+);
+const ReportsPage = lazy(() =>
+  import("./pages/ReportsPage").then((m) => ({ default: m.ReportsPage })),
+);
+const MasterUnitsPage = lazy(() =>
+  import("./pages/MasterUnitsPage").then((m) => ({ default: m.MasterUnitsPage })),
+);
+const MasterPeriodsPage = lazy(() =>
+  import("./pages/MasterPeriodsPage").then((m) => ({ default: m.MasterPeriodsPage })),
+);
+const UsersManagementPage = lazy(() =>
+  import("./pages/UsersManagementPage").then((m) => ({ default: m.UsersManagementPage })),
+);
+const AdminBrandingPage = lazy(() =>
+  import("./pages/admin/AdminBrandingPage").then((m) => ({ default: m.AdminBrandingPage })),
+);
+const AdminRolesPage = lazy(() =>
+  import("./pages/admin/AdminRolesPage").then((m) => ({ default: m.AdminRolesPage })),
+);
+const AdminActivityLogsPage = lazy(() =>
+  import("./pages/admin/AdminActivityLogsPage").then((m) => ({
+    default: m.AdminActivityLogsPage,
+  })),
+);
+const AdminSystemHealthPage = lazy(() =>
+  import("./pages/admin/AdminSystemHealthPage").then((m) => ({
+    default: m.AdminSystemHealthPage,
+  })),
+);
 
 export function App() {
   return (
@@ -40,6 +70,7 @@ export function App() {
       <ToastProvider>
         <BrandingProvider>
           <AuthProvider>
+          <Suspense fallback={<LoadingBlock label="Memuat halaman..." />}>
           <Routes>
             {/* Rute Publik */}
             <Route
@@ -110,6 +141,7 @@ export function App() {
 
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
+          </Suspense>
           </AuthProvider>
         </BrandingProvider>
       </ToastProvider>

@@ -40,7 +40,6 @@ import {
   parseNumberId,
   validateFeatureValuesClient,
 } from "../components/FeatureFormSections";
-import { AlertSirenIcon } from "../components/icons";
 import {
   ErrorAlert,
   InfoBanner,
@@ -397,11 +396,6 @@ export function CaseDetailPage() {
               <StatusBadge
                 label={`${formatPct(assessment.risk_probability)} · ${assessment.prediction === 1 ? "Prioritas Pendampingan" : "Risiko Rendah"}`}
                 tone={assessment.prediction === 1 ? "red" : "green"}
-                icon={
-                  assessment.prediction === 1 ? (
-                    <AlertSirenIcon className="w-3.5 h-3.5 shrink-0" />
-                  ) : undefined
-                }
               />
               <StatusBadge
                 label={formatWorkflowLabel(assessment.workflow_status)}

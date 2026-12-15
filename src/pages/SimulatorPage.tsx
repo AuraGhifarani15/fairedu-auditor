@@ -15,7 +15,6 @@ import {
   ShapFactorsChart,
   StatusBadge,
 } from "../components/ui";
-import { AlertSirenIcon } from "../components/icons";
 
 export function SimulatorPage() {
   const [schemaData, setSchemaData] = useState<SchemaResponse | null>(null);
@@ -178,11 +177,6 @@ export function SimulatorPage() {
                     simResult.prediction === 1 ? "Prioritas Pendampingan" : "Risiko Rendah"
                   }
                   tone={simResult.prediction === 1 ? "red" : "green"}
-                  icon={
-                    simResult.prediction === 1 ? (
-                      <AlertSirenIcon className="w-3.5 h-3.5 shrink-0" />
-                    ) : undefined
-                  }
                 />
               </div>
 

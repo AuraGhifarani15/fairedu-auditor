@@ -246,11 +246,6 @@ export function DashboardPage() {
                         <StatusBadge
                           label={`${formatPct(c.risk_probability)} · ${c.prediction === 1 ? "Prioritas" : "Rendah"}`}
                           tone={c.prediction === 1 ? "red" : "green"}
-                          icon={
-                            c.prediction === 1 ? (
-                              <AlertSirenIcon className="w-3.5 h-3.5 shrink-0" />
-                            ) : undefined
-                          }
                         />
                       </td>
                       <td className="py-3 px-3 text-slate-700">

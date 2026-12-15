@@ -8,6 +8,8 @@ export const API_BASE_URL: string = (
   .replace(/\/+$/, "");
 
 const TOKEN_STORAGE_KEY = "fairedu_access_token";
+const STATIC_CACHE_PATHS = new Set(["/api/v1/schema"]);
+const getResponseCache = new Map<string, unknown>();
 
 export function getStoredToken(): string | null {
   return localStorage.getItem(TOKEN_STORAGE_KEY);
@@ -18,6 +20,7 @@ export function setStoredToken(token: string | null): void {
     localStorage.setItem(TOKEN_STORAGE_KEY, token);
   } else {
     localStorage.removeItem(TOKEN_STORAGE_KEY);
+    getResponseCache.clear();
   }
 }
 
@@ -95,6 +98,9 @@ export async function apiRequest<T>(
   options: RequestOptions = {},
 ): Promise<T> {
   const { method = "GET", body, auth = true, isFormData = false } = options;
+  if (method === "GET" && STATIC_CACHE_PATHS.has(path) && getResponseCache.has(path)) {
+    return getResponseCache.get(path) as T;
+  }
   const headers: Record<string, string> = {};
 
   if (!isFormData && body !== undefined) {
@@ -157,6 +163,9 @@ export async function apiRequest<T>(
     return undefined as T;
   }
   const json = (await response.json()) as T;
+  if (method === "GET" && STATIC_CACHE_PATHS.has(path)) {
+    getResponseCache.set(path, json);
+  }
   if (
     method !== "GET" &&
     !path.startsWith("/api/v1/assess/simulate") &&
