@@ -1,9 +1,8 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   Activity,
   BarChart3,
-  Bell,
   Building2,
   CalendarRange,
   ChevronDown,
@@ -30,9 +29,9 @@ import {
 import { useAuth } from "../context/AuthContext";
 import { useBranding } from "../context/BrandingContext";
 import { formatJakartaClock, formatRoleLabel } from "../lib/format";
-import { apiRequest } from "../lib/api";
-import type { DashboardSummary, UserRole } from "../types/api";
+import type { UserRole } from "../types/api";
 import { BrandLogo } from "../components/ui";
+import { NotificationBell } from "../components/NotificationBell";
 
 interface NavChild {
   label: string;
@@ -232,13 +231,13 @@ export function AppLayout() {
   const [clock, setClock] = useState(() => formatJakartaClock());
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const profileMenuRef = useRef<HTMLDivElement>(null);
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
     "batch-reports": true,
     audit: true,
     master: true,
     "admin-settings": true,
   });
-  const [notifCount, setNotifCount] = useState(0);
 
   useEffect(() => {
     const timer = window.setInterval(() => setClock(formatJakartaClock()), 15000);
@@ -251,22 +250,22 @@ export function AppLayout() {
   }, [location.pathname]);
 
   useEffect(() => {
-    if (!user) return;
-    apiRequest<DashboardSummary>("/api/v1/dashboard/summary")
-      .then((res) => {
-        if (user.role === "staff") {
-          setNotifCount(
-            (res.kpis.pending_decisions || 0) + (res.kpis.due_followups || 0),
-          );
-        } else {
-          setNotifCount(
-            (res.kpis.pending_correction_requests || 0) +
-              (res.kpis.pending_password_resets || 0),
-          );
-        }
-      })
-      .catch(() => {});
-  }, [user, location.pathname]);
+    if (!profileMenuOpen) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (profileMenuRef.current && !profileMenuRef.current.contains(e.target as Node)) {
+        setProfileMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setProfileMenuOpen(false);
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [profileMenuOpen]);
 
   if (!user) return null;
 
@@ -420,27 +419,9 @@ export function AppLayout() {
 
         {/* Kanan Topbar: Notifikasi & Profil */}
         <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() =>
-              navigate(user.role === "staff" ? "/cases" : "/correction-requests")
-            }
-            className="relative p-2 rounded-xl text-slate-500 hover:bg-slate-100 transition-colors"
-            title={
-              user.role === "staff"
-                ? "Kasus yang menunggu keputusan Anda dan jadwal tindak lanjut yang jatuh tempo"
-                : "Permintaan koreksi data dan permintaan reset sandi yang menunggu diproses"
-            }
-          >
-            <Bell className="w-5 h-5" />
-            {notifCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">
-                {notifCount > 99 ? "99+" : notifCount}
-              </span>
-            )}
-          </button>
+          <NotificationBell user={user} onOpen={() => setProfileMenuOpen(false)} />
 
-          <div className="relative">
+          <div ref={profileMenuRef} className="relative">
             <button
               type="button"
               onClick={() => setProfileMenuOpen((p) => !p)}

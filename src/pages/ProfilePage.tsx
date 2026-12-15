@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { KeyRound, UserCheck } from "lucide-react";
 import { apiRequest } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { formatRoleLabel, formatWibTimestamp } from "../lib/format";
+import { formatActivityMeta } from "../lib/notifications";
 import type { ActivityLog, User } from "../types/api";
 import { ErrorAlert, LoadingBlock, StatusBadge } from "../components/ui";
 
@@ -22,13 +23,21 @@ export function ProfilePage() {
   const [loadingLogs, setLoadingLogs] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const loadActivity = useCallback(async () => {
+    try {
+      const data = await apiRequest<ActivityLog[]>("/api/v1/profile/activity?limit=10");
+      setLogs(data);
+    } catch {
+      // Abaikan jika gagal memuat riwayat sementara
+    } finally {
+      setLoadingLogs(false);
+    }
+  }, []);
+
   useEffect(() => {
     if (user?.full_name) setFullName(user.full_name);
-    apiRequest<ActivityLog[]>("/api/v1/profile/activity?limit=10")
-      .then(setLogs)
-      .catch(() => {})
-      .finally(() => setLoadingLogs(false));
-  }, [user?.full_name]);
+    void loadActivity();
+  }, [user?.full_name, loadActivity]);
 
   const handleSaveName = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,6 +49,7 @@ export function ProfilePage() {
         body: { full_name: fullName.trim() },
       });
       await refreshProfile();
+      await loadActivity();
       toast.success("Nama Berhasil Diubah", `Nama tampilan diperbarui menjadi ${fullName.trim()}.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal memperbarui profil.");
@@ -69,6 +79,7 @@ export function ProfilePage() {
       setOldPassword("");
       setNewPassword("");
       setConfirmPassword("");
+      await loadActivity();
       toast.success("Kata Sandi Berhasil Diubah", "Seluruh sesi lama telah dihentikan secara aman.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal mengganti kata sandi.");
@@ -190,16 +201,19 @@ export function ProfilePage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {logs.map((row) => (
-                  <tr key={row.id}>
-                    <td className="py-2.5 pr-3 text-slate-500 whitespace-nowrap">
-                      {formatWibTimestamp(row.created_at)}
-                    </td>
-                    <td className="py-2.5 px-3 font-medium text-slate-800">{row.action}</td>
-                    <td className="py-2.5 px-3 text-slate-600">{row.target_id || "-"}</td>
-                    <td className="py-2.5 pl-3 text-slate-400">{row.ip_address || "-"}</td>
-                  </tr>
-                ))}
+                {logs.map((row) => {
+                  const meta = formatActivityMeta(row);
+                  return (
+                    <tr key={row.id}>
+                      <td className="py-2.5 pr-3 text-slate-500 whitespace-nowrap">
+                        {formatWibTimestamp(row.created_at)}
+                      </td>
+                      <td className="py-2.5 px-3 font-medium text-slate-800">{meta.title}</td>
+                      <td className="py-2.5 px-3 text-slate-600">{meta.description}</td>
+                      <td className="py-2.5 pl-3 text-slate-400">{row.ip_address || "-"}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

@@ -3,6 +3,7 @@ import { Activity, Download, RefreshCw } from "lucide-react";
 import { apiDownloadFile, apiRequest } from "../../lib/api";
 import { useToast } from "../../context/ToastContext";
 import { formatRoleLabel, formatWibTimestamp } from "../../lib/format";
+import { formatActivityMeta } from "../../lib/notifications";
 import type { PaginatedActivityLogs } from "../../types/api";
 import {
   ErrorAlert,
@@ -210,8 +211,11 @@ export function AdminActivityLogsPage() {
                             }
                           />
                         </td>
-                        <td className="py-2.5 px-3 font-mono text-[11px] text-slate-700">
-                          {row.action}
+                        <td className="py-2.5 px-3">
+                          <p className="font-medium text-slate-800">
+                            {formatActivityMeta(row).title}
+                          </p>
+                          <p className="font-mono text-[10px] text-slate-400">{row.action}</p>
                         </td>
                         <td className="py-2.5 px-3 text-slate-600">
                           {row.target_type ? `${row.target_type}: ` : ""}

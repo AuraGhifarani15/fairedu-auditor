@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { CheckCircle2, Download, FileUp, Loader2 } from "lucide-react";
 import { apiDownloadFile, apiRequest } from "../lib/api";
@@ -24,6 +24,7 @@ export function BatchUploadPage() {
   const [periodId, setPeriodId] = useState<string>("");
   const [assignedToId, setAssignedToId] = useState<string>("");
   const [file, setFile] = useState<File | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [loadingInit, setLoadingInit] = useState(true);
   const [uploading, setUploading] = useState(false);
@@ -96,6 +97,7 @@ export function BatchUploadPage() {
       );
       setResult(res);
       setFile(null);
+      if (fileInputRef.current) fileInputRef.current.value = "";
       toast.success(
         "Unggah Massal Berhasil",
         `${res.created_count} kasus berhasil dinilai dan disimpan.`,
@@ -191,6 +193,7 @@ export function BatchUploadPage() {
             Pilih Berkas CSV (UTF-8, tepat 10 kolom fitur Semester 1)
           </label>
           <input
+            ref={fileInputRef}
             type="file"
             accept=".csv,text/csv"
             onChange={(e) => setFile(e.target.files?.[0] || null)}

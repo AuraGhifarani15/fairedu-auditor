@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { HelpCircle } from "lucide-react";
 import type { FeatureSchemaItem } from "../types/api";
 
@@ -80,13 +80,13 @@ export function featureLabel(item: FeatureSchemaItem): string {
   return FIELD_COPY[item.column_name]?.label ?? item.label_id;
 }
 
-function formatNumberId(value: number): string {
+export function formatNumberId(value: number): string {
   if (Number.isNaN(value)) return "";
   return String(value).replace(".", ",");
 }
 
 /** Ubah teks input (koma/titik) menjadi angka; kosong -> NaN. */
-function parseNumberId(raw: string): number {
+export function parseNumberId(raw: string): number {
   const cleaned = raw.trim().replace(",", ".");
   if (cleaned === "" || cleaned === ".") return Number.NaN;
   const n = Number(cleaned);
@@ -165,13 +165,14 @@ function NumericField({
 }) {
   const isFloat = item.dtype === "float";
   const [draft, setDraft] = useState<string>(formatNumberId(value));
+  const draftRef = useRef(draft);
+  draftRef.current = draft;
 
   // Sinkronkan jika nilai diubah dari luar (mis. preset simulator / reset form).
   useEffect(() => {
-    const parsed = parseNumberId(draft);
+    const parsed = parseNumberId(draftRef.current);
     const same = (Number.isNaN(parsed) && Number.isNaN(value)) || parsed === value;
     if (!same) setDraft(formatNumberId(value));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value]);
 
   return (

@@ -1,4 +1,5 @@
 import type { ApiErrorDetail } from "../types/api";
+import { emitActivityChanged } from "./notifications";
 
 export const API_BASE_URL: string = (
   import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000"
@@ -144,9 +145,28 @@ export async function apiRequest<T>(
   }
 
   if (response.status === 204) {
+    if (
+      method !== "GET" &&
+      !path.startsWith("/api/v1/assess/simulate") &&
+      !path.startsWith("/api/v1/auth/login") &&
+      !path.startsWith("/api/v1/auth/logout") &&
+      !path.startsWith("/api/v1/auth/forgot-password")
+    ) {
+      emitActivityChanged();
+    }
     return undefined as T;
   }
-  return (await response.json()) as T;
+  const json = (await response.json()) as T;
+  if (
+    method !== "GET" &&
+    !path.startsWith("/api/v1/assess/simulate") &&
+    !path.startsWith("/api/v1/auth/login") &&
+    !path.startsWith("/api/v1/auth/logout") &&
+    !path.startsWith("/api/v1/auth/forgot-password")
+  ) {
+    emitActivityChanged();
+  }
+  return json;
 }
 
 export async function apiDownloadFile(
@@ -189,4 +209,7 @@ export async function apiDownloadFile(
   anchor.click();
   anchor.remove();
   URL.revokeObjectURL(url);
+  if (path.startsWith("/api/v1/reports/export")) {
+    emitActivityChanged();
+  }
 }

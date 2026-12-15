@@ -35,8 +35,12 @@ import type {
 } from "../types/api";
 import {
   FeatureFormSections,
+  featureLabel,
+  formatNumberId,
+  parseNumberId,
   validateFeatureValuesClient,
 } from "../components/FeatureFormSections";
+import { AlertSirenIcon } from "../components/icons";
 import {
   ErrorAlert,
   InfoBanner,
@@ -79,7 +83,7 @@ export function CaseDetailPage() {
   // Modal Koreksi (Staff)
   const [corrOpen, setCorrOpen] = useState(false);
   const [corrField, setCorrField] = useState("");
-  const [corrValue, setCorrValue] = useState<number>(0);
+  const [corrDraft, setCorrDraft] = useState("");
   const [corrReason, setCorrReason] = useState("");
   const [savingCorr, setSavingCorr] = useState(false);
 
@@ -93,9 +97,11 @@ export function CaseDetailPage() {
   const [reassignOpen, setReassignOpen] = useState(false);
   const [reassignUserId, setReassignUserId] = useState<number | "">("");
   const [reassignReason, setReassignReason] = useState("");
+  const [savingReassign, setSavingReassign] = useState(false);
 
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [archiveReason, setArchiveReason] = useState("");
+  const [savingArchive, setSavingArchive] = useState(false);
 
   const loadAll = useCallback(async () => {
     if (!caseCode) return;
@@ -123,11 +129,6 @@ export function CaseDetailPage() {
       setWorkflowStatus(caseRes.workflow_status);
       setDecisionNote(caseRes.decision_note || "");
       setEditFeatures(caseRes.features);
-      if (schemaRes.features.length && !corrField) {
-        const first = schemaRes.features[0];
-        setCorrField(first.column_name);
-        setCorrValue(caseRes.features[first.column_name] ?? first.default_value);
-      }
 
       if (isAdmin) {
         const listUrl =
@@ -142,7 +143,7 @@ export function CaseDetailPage() {
     } finally {
       setLoading(false);
     }
-  }, [caseCode, corrField, isAdmin, user?.role]);
+  }, [caseCode, isAdmin, user?.role]);
 
   useEffect(() => {
     void loadAll();
@@ -215,9 +216,47 @@ export function CaseDetailPage() {
     }
   };
 
+  const openCorrectionModal = () => {
+    if (!assessment || !schema.length) return;
+    const first = schema[0];
+    setCorrField(first.column_name);
+    setCorrDraft(formatNumberId(assessment.features[first.column_name] ?? first.default_value));
+    setCorrReason("");
+    setCorrOpen(true);
+  };
+
   const handleSubmitCorrectionRequest = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!assessment) return;
+    const selected = schema.find((s) => s.column_name === corrField);
+    if (!selected) return;
+
+    const label = featureLabel(selected);
+    const parsed = selected.dtype === "category" ? Number(corrDraft) : parseNumberId(corrDraft);
+    if (Number.isNaN(parsed)) {
+      setError(`"${label}" wajib diisi dengan angka.`);
+      return;
+    }
+    if ((selected.dtype === "int" || selected.dtype === "category") && !Number.isInteger(parsed)) {
+      setError(`"${label}" harus berupa bilangan bulat (tanpa koma).`);
+      return;
+    }
+    if (parsed < selected.min || parsed > selected.max) {
+      setError(
+        `"${label}" harus di antara ${formatNumberId(selected.min)} dan ${formatNumberId(selected.max)}.`,
+      );
+      return;
+    }
+    const candidateFeatures = { ...assessment.features, [corrField]: parsed };
+    const enrolled = candidateFeatures["Curricular units 1st sem (enrolled)"] ?? 0;
+    const approved = candidateFeatures["Curricular units 1st sem (approved)"] ?? 0;
+    if (approved > enrolled) {
+      setError(
+        `Mata kuliah lulus (${approved}) tidak boleh lebih banyak dari mata kuliah diambil (${enrolled}).`,
+      );
+      return;
+    }
+
     setError(null);
     setSavingCorr(true);
     try {
@@ -225,7 +264,7 @@ export function CaseDetailPage() {
         method: "POST",
         body: {
           case_code: assessment.case_code,
-          requested_changes: { [corrField]: Number(corrValue) },
+          requested_changes: { [corrField]: parsed },
           reason: corrReason.trim(),
         },
       });
@@ -281,6 +320,7 @@ export function CaseDetailPage() {
     e.preventDefault();
     if (!assessment || reassignUserId === "") return;
     setError(null);
+    setSavingReassign(true);
     try {
       await apiRequest(`/api/v1/manage/assessments/${assessment.case_code}/assign`, {
         method: "PATCH",
@@ -298,6 +338,8 @@ export function CaseDetailPage() {
       await loadAll();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal mengalihkan kasus.");
+    } finally {
+      setSavingReassign(false);
     }
   };
 
@@ -305,6 +347,7 @@ export function CaseDetailPage() {
     e.preventDefault();
     if (!assessment) return;
     setError(null);
+    setSavingArchive(true);
     try {
       await apiRequest(`/api/v1/manage/assessments/${assessment.case_code}/archive`, {
         method: "PATCH",
@@ -324,6 +367,8 @@ export function CaseDetailPage() {
       await loadAll();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal mengubah status arsip.");
+    } finally {
+      setSavingArchive(false);
     }
   };
 
@@ -352,6 +397,11 @@ export function CaseDetailPage() {
               <StatusBadge
                 label={`${formatPct(assessment.risk_probability)} · ${assessment.prediction === 1 ? "Prioritas Pendampingan" : "Risiko Rendah"}`}
                 tone={assessment.prediction === 1 ? "red" : "green"}
+                icon={
+                  assessment.prediction === 1 ? (
+                    <AlertSirenIcon className="w-3.5 h-3.5 shrink-0" />
+                  ) : undefined
+                }
               />
               <StatusBadge
                 label={formatWorkflowLabel(assessment.workflow_status)}
@@ -372,7 +422,7 @@ export function CaseDetailPage() {
           {user?.role === "staff" && (
             <button
               type="button"
-              onClick={() => setCorrOpen(true)}
+              onClick={openCorrectionModal}
               className="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-1.5 cursor-pointer"
             >
               <FileEdit className="w-3.5 h-3.5" />
@@ -385,6 +435,7 @@ export function CaseDetailPage() {
                 type="button"
                 onClick={() => {
                   setEditFeatures(assessment.features);
+                  setEditReason("");
                   setEditOpen(true);
                 }}
                 style={{ backgroundColor: "var(--brand-primary)" }}
@@ -397,6 +448,7 @@ export function CaseDetailPage() {
                 type="button"
                 onClick={() => {
                   setReassignUserId(assessment.assigned_to_user_id);
+                  setReassignReason("");
                   setReassignOpen(true);
                 }}
                 className="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-1.5 cursor-pointer"
@@ -406,7 +458,10 @@ export function CaseDetailPage() {
               </button>
               <button
                 type="button"
-                onClick={() => setArchiveOpen(true)}
+                onClick={() => {
+                  setArchiveReason("");
+                  setArchiveOpen(true);
+                }}
                 className="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-1.5 cursor-pointer"
               >
                 <Archive className="w-3.5 h-3.5" />
@@ -715,13 +770,13 @@ export function CaseDetailPage() {
               onChange={(e) => {
                 const col = e.target.value;
                 setCorrField(col);
-                setCorrValue(assessment.features[col] ?? 0);
+                setCorrDraft(formatNumberId(assessment.features[col] ?? 0));
               }}
               className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white"
             >
               {schema.map((s) => (
                 <option key={s.column_name} value={s.column_name}>
-                  {s.label_id} (saat ini: {assessment.features[s.column_name]})
+                  {featureLabel(s)} (saat ini: {assessment.features[s.column_name]})
                 </option>
               ))}
             </select>
@@ -729,12 +784,12 @@ export function CaseDetailPage() {
           {selectedCorrSchema && (
             <div>
               <label className="block text-xs font-medium text-slate-700 mb-1">
-                Nilai Baru ({selectedCorrSchema.min} – {selectedCorrSchema.max})
+                Nilai Baru
               </label>
               {selectedCorrSchema.dtype === "category" && selectedCorrSchema.options ? (
                 <select
-                  value={Number(corrValue)}
-                  onChange={(e) => setCorrValue(Number(e.target.value))}
+                  value={Number(corrDraft)}
+                  onChange={(e) => setCorrDraft(e.target.value)}
                   className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white"
                 >
                   {selectedCorrSchema.options.map((opt) => (
@@ -744,15 +799,28 @@ export function CaseDetailPage() {
                   ))}
                 </select>
               ) : (
-                <input
-                  type="number"
-                  step={selectedCorrSchema.dtype === "float" ? "0.1" : "1"}
-                  min={selectedCorrSchema.min}
-                  max={selectedCorrSchema.max}
-                  value={corrValue}
-                  onChange={(e) => setCorrValue(Number(e.target.value))}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200"
-                />
+                <>
+                  <input
+                    type="text"
+                    inputMode={selectedCorrSchema.dtype === "float" ? "decimal" : "numeric"}
+                    autoComplete="off"
+                    value={corrDraft}
+                    onChange={(e) => {
+                      const raw = e.target.value;
+                      const pattern =
+                        selectedCorrSchema.dtype === "float" ? /^\d*([.,]\d*)?$/ : /^\d*$/;
+                      if (pattern.test(raw)) setCorrDraft(raw);
+                    }}
+                    className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 tabular-nums"
+                  />
+                  <p className="text-[11px] text-slate-400 mt-1">
+                    Rentang yang diterima: {formatNumberId(selectedCorrSchema.min)}–
+                    {formatNumberId(selectedCorrSchema.max)}
+                    {selectedCorrSchema.dtype === "float"
+                      ? " (desimal boleh pakai koma atau titik)"
+                      : ""}
+                  </p>
+                </>
               )}
             </div>
           )}
@@ -884,10 +952,11 @@ export function CaseDetailPage() {
             </button>
             <button
               type="submit"
+              disabled={savingReassign}
               style={{ backgroundColor: "var(--brand-primary)" }}
-              className="px-4 py-2 rounded-xl text-white text-xs font-semibold cursor-pointer"
+              className="px-4 py-2 rounded-xl text-white text-xs font-semibold hover:opacity-95 disabled:opacity-60 cursor-pointer"
             >
-              Simpan Pengalihan
+              {savingReassign ? "Menyimpan..." : "Simpan Pengalihan"}
             </button>
           </div>
         </form>
@@ -929,10 +998,15 @@ export function CaseDetailPage() {
             </button>
             <button
               type="submit"
+              disabled={savingArchive}
               style={{ backgroundColor: "var(--brand-primary)" }}
-              className="px-4 py-2 rounded-xl text-white text-xs font-semibold cursor-pointer"
+              className="px-4 py-2 rounded-xl text-white text-xs font-semibold hover:opacity-95 disabled:opacity-60 cursor-pointer"
             >
-              {assessment.is_archived ? "Pulihkan Kasus" : "Arsipkan Kasus"}
+              {savingArchive
+                ? "Memproses..."
+                : assessment.is_archived
+                  ? "Pulihkan Kasus"
+                  : "Arsipkan Kasus"}
             </button>
           </div>
         </form>

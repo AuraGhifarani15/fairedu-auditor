@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { AlertCircle, ChevronLeft, ChevronRight, Info, Loader2, X } from "lucide-react";
 import {
   Bar,
@@ -56,14 +56,17 @@ const BADGE_STYLES: Record<string, string> = {
 export function StatusBadge({
   label,
   tone = "slate",
+  icon,
 }: {
   label: string;
   tone?: "green" | "amber" | "red" | "blue" | "slate";
+  icon?: React.ReactNode;
 }) {
   return (
     <span
-      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border whitespace-nowrap ${BADGE_STYLES[tone]}`}
+      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border whitespace-nowrap ${BADGE_STYLES[tone]}`}
     >
+      {icon}
       {label}
     </span>
   );
@@ -193,9 +196,23 @@ export function Modal({
   children: React.ReactNode;
   maxWidth?: string;
 }) {
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [open, onClose]);
+
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-[1px] p-4">
+    <div
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-[1px] p-4"
+    >
       <div
         className={`bg-white rounded-2xl border border-[#E8EDF2] shadow-xl w-full ${maxWidth} max-h-[90vh] flex flex-col overflow-hidden`}
       >

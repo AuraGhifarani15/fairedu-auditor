@@ -207,6 +207,7 @@ export function CorrectionRequestsPage() {
                                 onClick={() => {
                                   setReviewTarget(t);
                                   setReviewAction("APPROVED");
+                                  setReviewNote("");
                                 }}
                                 className="p-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 cursor-pointer"
                                 title="Setujui & Terapkan"
@@ -218,6 +219,7 @@ export function CorrectionRequestsPage() {
                                 onClick={() => {
                                   setReviewTarget(t);
                                   setReviewAction("REJECTED");
+                                  setReviewNote("");
                                 }}
                                 className="p-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 cursor-pointer"
                                 title="Tolak"

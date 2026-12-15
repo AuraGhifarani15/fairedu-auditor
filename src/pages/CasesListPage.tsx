@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   Archive,
   ClipboardList,
@@ -28,9 +28,11 @@ import {
   PaginationBar,
   StatusBadge,
 } from "../components/ui";
+import { AlertSirenIcon } from "../components/icons";
 
 export function CasesListPage() {
   const { user } = useAuth();
+  const [searchParams] = useSearchParams();
   const isAdmin = user?.role === "manager_admin" || user?.role === "system_admin";
 
   const [data, setData] = useState<PaginatedAssessments | null>(null);
@@ -39,7 +41,7 @@ export function CasesListPage() {
   const [staffList, setStaffList] = useState<User[]>([]);
 
   const [search, setSearch] = useState("");
-  const [decision, setDecision] = useState("");
+  const [decision, setDecision] = useState(() => searchParams.get("decision") || "");
   const [workflowStatus, setWorkflowStatus] = useState("");
   const [prediction, setPrediction] = useState("");
   const [unitId, setUnitId] = useState("");
@@ -114,13 +116,17 @@ export function CasesListPage() {
   ]);
 
   useEffect(() => {
+    const paramDecision = searchParams.get("decision") || "";
+    setDecision(paramDecision);
+    setOffset(0);
+  }, [searchParams]);
+
+  useEffect(() => {
     void fetchCases();
   }, [fetchCases]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setOffset(0);
-    void fetchCases();
   };
 
   return (
@@ -132,7 +138,10 @@ export function CasesListPage() {
           <input
             type="text"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setOffset(0);
+            }}
             placeholder="Cari kode kasus..."
             className="w-full pl-9 pr-3 py-2 text-xs bg-white rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/20"
           />
@@ -339,6 +348,11 @@ export function CasesListPage() {
                           <StatusBadge
                             label={`${formatPct(item.risk_probability)} · ${item.prediction === 1 ? "Prioritas" : "Rendah"}`}
                             tone={item.prediction === 1 ? "red" : "green"}
+                            icon={
+                              item.prediction === 1 ? (
+                                <AlertSirenIcon className="w-3.5 h-3.5 shrink-0" />
+                              ) : undefined
+                            }
                           />
                         </td>
                         <td className="py-3 px-3 text-slate-700">

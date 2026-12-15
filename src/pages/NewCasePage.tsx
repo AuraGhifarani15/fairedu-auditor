@@ -25,6 +25,7 @@ import {
   ShapFactorsChart,
   StatusBadge,
 } from "../components/ui";
+import { AlertSirenIcon } from "../components/icons";
 
 export function NewCasePage() {
   const { user } = useAuth();
@@ -270,6 +271,11 @@ export function NewCasePage() {
                     result.prediction === 1 ? "Prioritas Pendampingan" : "Risiko Rendah"
                   }
                   tone={result.prediction === 1 ? "red" : "green"}
+                  icon={
+                    result.prediction === 1 ? (
+                      <AlertSirenIcon className="w-3.5 h-3.5 shrink-0" />
+                    ) : undefined
+                  }
                 />
               </div>
 

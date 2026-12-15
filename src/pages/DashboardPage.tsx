@@ -1,12 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  AlertTriangle,
   Archive,
   CalendarClock,
   ClipboardCheck,
   FilePlus2,
-  FolderKanban,
   Users,
 } from "lucide-react";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
@@ -22,11 +20,11 @@ import {
 import type { DashboardSummary } from "../types/api";
 import {
   ErrorAlert,
-  InfoBanner,
   KpiCard,
   LoadingBlock,
   StatusBadge,
 } from "../components/ui";
+import { AlertSirenIcon, FolderIcon } from "../components/icons";
 
 const DONUT_COLORS = ["#15803D", "#F59E0B", "#E11D48", "#64748B"];
 
@@ -93,27 +91,20 @@ export function DashboardPage() {
         </Link>
       </div>
 
-      {summary.requires_manual_verification && (
-        <InfoBanner
-          title="Keputusan Akhir di Tangan Dosen Wali"
-          description="Skor risiko hanya menjadi rujukan awal. Penetapan pendampingan sepenuhnya diputuskan oleh dosen wali setelah meninjau kondisi mahasiswa."
-        />
-      )}
-
       {/* 4 Kartu KPI Adaptif */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <KpiCard
           title={isStaff ? "Total Kasus Saya" : "Total Kasus Aktif"}
           value={summary.kpis.total_cases}
           subtitle="Rekam anonim Semester 1"
-          icon={<FolderKanban className="w-5 h-5" />}
+          icon={<FolderIcon className="w-5 h-5" />}
           tone="green"
         />
         <KpiCard
           title="Prioritas Pendampingan"
           value={summary.kpis.high_risk_cases}
           subtitle="Perlu perhatian dosen"
-          icon={<AlertTriangle className="w-5 h-5" />}
+          icon={<AlertSirenIcon className="w-5 h-5" />}
           tone="red"
         />
         <KpiCard
@@ -255,6 +246,11 @@ export function DashboardPage() {
                         <StatusBadge
                           label={`${formatPct(c.risk_probability)} · ${c.prediction === 1 ? "Prioritas" : "Rendah"}`}
                           tone={c.prediction === 1 ? "red" : "green"}
+                          icon={
+                            c.prediction === 1 ? (
+                              <AlertSirenIcon className="w-3.5 h-3.5 shrink-0" />
+                            ) : undefined
+                          }
                         />
                       </td>
                       <td className="py-3 px-3 text-slate-700">
