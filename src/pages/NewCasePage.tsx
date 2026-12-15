@@ -4,7 +4,7 @@ import { CheckCircle2, FilePlus2, Loader2 } from "lucide-react";
 import { apiRequest } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
-import { formatPct } from "../lib/format";
+import { formatDecisionLabel, formatPct } from "../lib/format";
 import type {
   AcademicPeriod,
   AcademicUnit,
@@ -137,7 +137,7 @@ export function NewCasePage() {
 
   const handleSaveDecision = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!result) return;
+    if (!result || decisionSaved || savingDecision) return;
     setError(null);
     setSavingDecision(true);
     try {
@@ -311,60 +311,84 @@ export function NewCasePage() {
                 <h3 className="text-xs font-semibold text-slate-800 mb-3">
                   Tetapkan Keputusan Awal Dosen Wali
                 </h3>
-                {decisionSaved && (
-                  <div className="mb-3 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-xs text-emerald-800 flex items-center justify-between">
-                    <span className="flex items-center gap-1.5">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                      Keputusan berhasil disimpan.
-                    </span>
-                    <Link
-                      to={`/cases/${result.case_code}`}
-                      className="font-semibold underline"
-                    >
-                      Buka Detail
-                    </Link>
+                {decisionSaved ? (
+                  <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-3 text-xs text-emerald-900">
+                    <div className="flex items-center gap-2 font-semibold text-emerald-800">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                      Keputusan Awal Sudah Tersimpan
+                    </div>
+                    <div className="bg-white/80 border border-emerald-200/80 rounded-lg px-3 py-2.5 space-y-1">
+                      <p>
+                        <span className="text-slate-500">Keputusan:</span>{" "}
+                        <strong className="text-slate-800">
+                          {formatDecisionLabel(result.human_decision)}
+                        </strong>
+                      </p>
+                      <p>
+                        <span className="text-slate-500">Catatan:</span>{" "}
+                        <span className="text-slate-700">{result.decision_note || "-"}</span>
+                      </p>
+                    </div>
+                    <p className="text-[11px] text-emerald-800/90 leading-relaxed">
+                      Catatan dan keputusan awal sudah dikunci. Untuk mengubah keputusan atau menambah tindak lanjut, buka melalui Daftar Kasus.
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                      <Link
+                        to={`/cases/${result.case_code}`}
+                        style={{ backgroundColor: "var(--brand-primary)" }}
+                        className="px-3.5 py-2 rounded-xl text-white text-xs font-semibold hover:opacity-95"
+                      >
+                        Buka Detail Kasus
+                      </Link>
+                      <Link
+                        to="/cases"
+                        className="px-3.5 py-2 rounded-xl border border-emerald-200 bg-white text-xs font-medium text-emerald-800 hover:bg-emerald-100/60"
+                      >
+                        Ke Daftar Kasus
+                      </Link>
+                    </div>
                   </div>
+                ) : (
+                  <form onSubmit={handleSaveDecision} className="space-y-3">
+                    <select
+                      value={decision}
+                      onChange={(e) =>
+                        setDecision(
+                          e.target.value as Exclude<HumanDecision, "MENUNGGU_PENINJAUAN">,
+                        )
+                      }
+                      className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white"
+                    >
+                      <option value="PERLU_PENDAMPINGAN">Perlu Pendampingan</option>
+                      <option value="PERLU_EVALUASI_LANJUT">Perlu Evaluasi Lanjut</option>
+                      <option value="TIDAK_PERLU_PENDAMPINGAN">Tidak Perlu Pendampingan</option>
+                    </select>
+                    <textarea
+                      rows={2}
+                      required
+                      value={decisionNote}
+                      onChange={(e) => setDecisionNote(e.target.value)}
+                      placeholder="Tuliskan alasan singkat atau rencana tindak lanjut..."
+                      className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200"
+                    />
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="submit"
+                        disabled={savingDecision}
+                        style={{ backgroundColor: "var(--brand-primary)" }}
+                        className="flex-1 py-2 px-3 rounded-xl text-white text-xs font-semibold hover:opacity-95 disabled:opacity-60 cursor-pointer"
+                      >
+                        {savingDecision ? "Menyimpan..." : "Simpan Keputusan"}
+                      </button>
+                      <Link
+                        to={`/cases/${result.case_code}`}
+                        className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                      >
+                        Detail Kasus
+                      </Link>
+                    </div>
+                  </form>
                 )}
-
-                <form onSubmit={handleSaveDecision} className="space-y-3">
-                  <select
-                    value={decision}
-                    onChange={(e) =>
-                      setDecision(
-                        e.target.value as Exclude<HumanDecision, "MENUNGGU_PENINJAUAN">,
-                      )
-                    }
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white"
-                  >
-                    <option value="PERLU_PENDAMPINGAN">Perlu Pendampingan</option>
-                    <option value="PERLU_EVALUASI_LANJUT">Perlu Evaluasi Lanjut</option>
-                    <option value="TIDAK_PERLU_PENDAMPINGAN">Tidak Perlu Pendampingan</option>
-                  </select>
-                  <textarea
-                    rows={2}
-                    required
-                    value={decisionNote}
-                    onChange={(e) => setDecisionNote(e.target.value)}
-                    placeholder="Tuliskan alasan singkat atau rencana tindak lanjut..."
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200"
-                  />
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="submit"
-                      disabled={savingDecision}
-                      style={{ backgroundColor: "var(--brand-primary)" }}
-                      className="flex-1 py-2 px-3 rounded-xl text-white text-xs font-semibold hover:opacity-95 disabled:opacity-60 cursor-pointer"
-                    >
-                      {savingDecision ? "Menyimpan..." : "Simpan Keputusan"}
-                    </button>
-                    <Link
-                      to={`/cases/${result.case_code}`}
-                      className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50"
-                    >
-                      Detail Kasus
-                    </Link>
-                  </div>
-                </form>
               </div>
             </div>
           )}

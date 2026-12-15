@@ -118,7 +118,6 @@ export function DashboardPage() {
           <KpiCard
             title="Jadwal Evaluasi Dekat"
             value={summary.kpis.due_followups || 0}
-            subtitle="Tindak lanjut <= 7 hari"
             icon={<CalendarClock className="w-5 h-5" />}
             tone="blue"
           />
