@@ -5,7 +5,7 @@ import { apiRequest } from "../../lib/api";
 import { useBranding } from "../../context/BrandingContext";
 import { useToast } from "../../context/ToastContext";
 import { AuthSplitLayout } from "../../components/AuthSplitLayout";
-import { BrandLogo, ErrorAlert } from "../../components/ui";
+import { ErrorAlert } from "../../components/ui";
 
 export function ForgotPasswordPage() {
   const { branding } = useBranding();
@@ -62,9 +62,6 @@ export function ForgotPasswordPage() {
         Kembali ke Halaman Masuk
       </Link>
 
-      <div className="mb-4">
-        <BrandLogo size={48} />
-      </div>
       <h1 className="text-2xl font-bold text-slate-800">Lupa Kata Sandi</h1>
       <p className="text-xs sm:text-sm text-slate-500 mt-1.5 leading-relaxed">
         Ajukan permintaan penerbitan kata sandi sementara kepada admin pengelola atau admin sistem.
