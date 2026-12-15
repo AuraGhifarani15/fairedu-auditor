@@ -83,7 +83,7 @@ const NAV_ITEMS: NavGroup[] = [
     label: "Ajuan Koreksi",
     to: "/correction-requests",
     icon: <FileEdit className="w-4 h-4" />,
-    roles: ["staff", "manager_admin", "system_admin"],
+    roles: ["manager_admin", "system_admin"],
   },
   {
     id: "batch-reports",
