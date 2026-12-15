@@ -426,7 +426,11 @@ export function AppLayout() {
               navigate(user.role === "staff" ? "/cases" : "/correction-requests")
             }
             className="relative p-2 rounded-xl text-slate-500 hover:bg-slate-100 transition-colors"
-            title="Item perlu perhatian"
+            title={
+              user.role === "staff"
+                ? "Kasus yang menunggu keputusan Anda dan jadwal tindak lanjut yang jatuh tempo"
+                : "Permintaan koreksi data dan permintaan reset sandi yang menunggu diproses"
+            }
           >
             <Bell className="w-5 h-5" />
             {notifCount > 0 && (

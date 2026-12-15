@@ -1,13 +1,64 @@
+import { useEffect, useState } from "react";
+import { HelpCircle } from "lucide-react";
 import type { FeatureSchemaItem } from "../types/api";
 
-const GROUP_MAP: Array<{
-  title: string;
-  subtitle: string;
-  columns: string[];
-}> = [
+/**
+ * Label ringkas + keterangan tooltip per kolom. Nama kolom (column_name) tetap
+ * mengikuti feature_schema.json; label_id asli dipakai sebagai cadangan.
+ */
+const FIELD_COPY: Record<string, { label: string; hint: string; example?: string }> = {
+  "Curricular units 1st sem (enrolled)": {
+    label: "Mata kuliah diambil",
+    hint: "Jumlah mata kuliah yang diambil mahasiswa pada Semester 1. Dihitung per mata kuliah, bukan SKS.",
+    example: "6",
+  },
+  "Curricular units 1st sem (approved)": {
+    label: "Mata kuliah lulus",
+    hint: "Jumlah mata kuliah yang dinyatakan lulus di Semester 1. Tidak boleh lebih banyak dari mata kuliah diambil.",
+    example: "5",
+  },
+  "Curricular units 1st sem (grade)": {
+    label: "Rata-rata nilai",
+    hint: "Rata-rata nilai mata kuliah Semester 1 dengan skala 0–20. Untuk desimal boleh pakai koma atau titik, misalnya 12,5.",
+    example: "12,5",
+  },
+  "Curricular units 1st sem (evaluations)": {
+    label: "Jumlah evaluasi/ujian",
+    hint: "Total evaluasi yang diikuti selama Semester 1 (ujian, kuis, atau tugas berbobot), termasuk yang hasilnya tidak lulus.",
+    example: "8",
+  },
+  "Tuition fees up to date": {
+    label: "Biaya kuliah dibayar tepat waktu",
+    hint: "Apakah pembayaran biaya kuliah mahasiswa saat ini lancar dan tidak terlambat.",
+  },
+  "Scholarship holder": {
+    label: "Penerima beasiswa",
+    hint: "Apakah mahasiswa sedang menerima beasiswa.",
+  },
+  Debtor: {
+    label: "Memiliki tunggakan",
+    hint: "Apakah mahasiswa masih memiliki tunggakan biaya kepada kampus.",
+  },
+  "Admission grade": {
+    label: "Nilai ujian masuk",
+    hint: "Nilai seleksi masuk perguruan tinggi dalam skala 0–200. Desimal boleh pakai koma, misalnya 126,4.",
+    example: "126,4",
+  },
+  "Previous qualification (grade)": {
+    label: "Nilai pendidikan sebelumnya",
+    hint: "Nilai akhir pendidikan sebelum kuliah (mis. SMA/sederajat) dalam skala 0–200. Desimal boleh pakai koma.",
+    example: "133,1",
+  },
+  "Age at enrollment": {
+    label: "Usia saat mendaftar",
+    hint: "Usia mahasiswa (dalam tahun) ketika pertama kali mendaftar kuliah.",
+    example: "19",
+  },
+};
+
+const GROUP_MAP: Array<{ title: string; columns: string[] }> = [
   {
-    title: "1. Capaian Akademik Semester 1",
-    subtitle: "Catatan jumlah mata kuliah, nilai rata-rata (skala 0–20), dan evaluasi.",
+    title: "Capaian Akademik",
     columns: [
       "Curricular units 1st sem (enrolled)",
       "Curricular units 1st sem (approved)",
@@ -16,24 +67,31 @@ const GROUP_MAP: Array<{
     ],
   },
   {
-    title: "2. Administrasi & Dukungan Finansial",
-    subtitle: "Status ketepatan pembayaran biaya kuliah, beasiswa, dan tunggakan.",
-    columns: [
-      "Tuition fees up to date",
-      "Scholarship holder",
-      "Debtor",
-    ],
+    title: "Administrasi & Keuangan",
+    columns: ["Tuition fees up to date", "Scholarship holder", "Debtor"],
   },
   {
-    title: "3. Latar Belakang Akademik & Usia",
-    subtitle: "Nilai ujian masuk, nilai pendidikan sebelumnya (0–200), dan usia pendaftaran.",
-    columns: [
-      "Admission grade",
-      "Previous qualification (grade)",
-      "Age at enrollment",
-    ],
+    title: "Latar Belakang Masuk",
+    columns: ["Admission grade", "Previous qualification (grade)", "Age at enrollment"],
   },
 ];
+
+export function featureLabel(item: FeatureSchemaItem): string {
+  return FIELD_COPY[item.column_name]?.label ?? item.label_id;
+}
+
+function formatNumberId(value: number): string {
+  if (Number.isNaN(value)) return "";
+  return String(value).replace(".", ",");
+}
+
+/** Ubah teks input (koma/titik) menjadi angka; kosong -> NaN. */
+function parseNumberId(raw: string): number {
+  const cleaned = raw.trim().replace(",", ".");
+  if (cleaned === "" || cleaned === ".") return Number.NaN;
+  const n = Number(cleaned);
+  return Number.isFinite(n) ? n : Number.NaN;
+}
 
 export function buildDefaultFeatureValues(
   schema: FeatureSchemaItem[],
@@ -51,22 +109,89 @@ export function validateFeatureValuesClient(
 ): string | null {
   for (const item of schema) {
     const val = values[item.column_name];
+    const label = featureLabel(item);
     if (val === undefined || Number.isNaN(val)) {
-      return `Nilai "${item.label_id}" wajib diisi dengan angka valid.`;
+      return `"${label}" wajib diisi dengan angka.`;
     }
     if ((item.dtype === "int" || item.dtype === "category") && !Number.isInteger(val)) {
-      return `Nilai "${item.label_id}" wajib berupa bilangan bulat.`;
+      return `"${label}" harus berupa bilangan bulat (tanpa koma).`;
     }
     if (val < item.min || val > item.max) {
-      return `Nilai "${item.label_id}" harus berada di rentang ${item.min} s.d. ${item.max}.`;
+      return `"${label}" harus di antara ${formatNumberId(item.min)} dan ${formatNumberId(item.max)}.`;
     }
   }
   const enrolled = values["Curricular units 1st sem (enrolled)"] ?? 0;
   const approved = values["Curricular units 1st sem (approved)"] ?? 0;
   if (approved > enrolled) {
-    return `Jumlah mata kuliah lulus (${approved}) tidak boleh melebihi jumlah mata kuliah diambil (${enrolled}).`;
+    return `Mata kuliah lulus (${approved}) tidak boleh lebih banyak dari mata kuliah diambil (${enrolled}).`;
   }
   return null;
+}
+
+function FieldHint({ text }: { text: string }) {
+  return (
+    <span className="relative inline-flex group align-middle">
+      <span
+        tabIndex={0}
+        role="button"
+        aria-label={text}
+        className="inline-flex text-slate-400 hover:text-[var(--brand-primary)] focus:text-[var(--brand-primary)] focus:outline-none cursor-help"
+      >
+        <HelpCircle className="w-3.5 h-3.5" />
+      </span>
+      <span
+        role="tooltip"
+        className="pointer-events-none absolute left-1/2 bottom-full z-30 mb-2 w-60 -translate-x-1/2 translate-y-1 rounded-xl bg-slate-800 px-3 py-2 text-[11px] font-normal leading-relaxed text-white opacity-0 shadow-lg transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100"
+      >
+        {text}
+        <span className="absolute left-1/2 top-full -translate-x-1/2 border-4 border-transparent border-t-slate-800" />
+      </span>
+    </span>
+  );
+}
+
+function NumericField({
+  id,
+  item,
+  value,
+  onChange,
+  placeholder,
+}: {
+  id: string;
+  item: FeatureSchemaItem;
+  value: number;
+  onChange: (next: number) => void;
+  placeholder?: string;
+}) {
+  const isFloat = item.dtype === "float";
+  const [draft, setDraft] = useState<string>(formatNumberId(value));
+
+  // Sinkronkan jika nilai diubah dari luar (mis. preset simulator / reset form).
+  useEffect(() => {
+    const parsed = parseNumberId(draft);
+    const same = (Number.isNaN(parsed) && Number.isNaN(value)) || parsed === value;
+    if (!same) setDraft(formatNumberId(value));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value]);
+
+  return (
+    <input
+      id={id}
+      type="text"
+      inputMode={isFloat ? "decimal" : "numeric"}
+      autoComplete="off"
+      value={draft}
+      placeholder={placeholder}
+      onChange={(e) => {
+        const raw = e.target.value;
+        const pattern = isFloat ? /^\d*([.,]\d*)?$/ : /^\d*$/;
+        if (!pattern.test(raw)) return;
+        setDraft(raw);
+        onChange(parseNumberId(raw));
+      }}
+      className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white tabular-nums placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/20 focus:border-[var(--brand-primary)]"
+    />
+  );
 }
 
 export function FeatureFormSections({
@@ -86,7 +211,7 @@ export function FeatureFormSections({
   }
 
   return (
-    <div className={compact ? "space-y-4" : "space-y-6"}>
+    <div className={compact ? "space-y-4" : "space-y-5"}>
       {GROUP_MAP.map((group) => {
         const items = group.columns.map((c) => byName[c]).filter(Boolean);
         if (!items.length) return null;
@@ -95,56 +220,48 @@ export function FeatureFormSections({
             key={group.title}
             className="rounded-2xl border border-[#E8EDF2] bg-[#FAFBFD] p-4 space-y-3"
           >
-            <div>
-              <h3 className="text-xs font-semibold text-slate-800">{group.title}</h3>
-              <p className="text-[11px] text-slate-500 mt-0.5">{group.subtitle}</p>
-            </div>
+            <h3 className="text-xs font-semibold text-slate-800">{group.title}</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               {items.map((item) => {
-                const current = values[item.column_name] ?? item.default_value;
+                const copy = FIELD_COPY[item.column_name];
+                const current = values[item.column_name] ?? Number(item.default_value);
                 const inputId = `feat-${item.column_name.replace(/[^a-zA-Z0-9]+/g, "-").toLowerCase()}`;
+                const isCategory = item.dtype === "category" && item.options;
+                const rangeText = isCategory
+                  ? ""
+                  : ` Nilai yang diterima: ${formatNumberId(item.min)}–${formatNumberId(item.max)}.`;
+                const hint = (copy?.hint ?? item.label_id) + rangeText;
                 return (
                   <div key={item.column_name} className="space-y-1">
                     <label
                       htmlFor={inputId}
-                      className="block text-[11.5px] font-medium text-slate-700 leading-snug"
+                      className="flex items-center gap-1.5 text-[11.5px] font-medium text-slate-700 leading-snug"
                     >
-                      {item.label_id}
+                      {featureLabel(item)}
+                      <FieldHint text={hint} />
                     </label>
-                    {item.dtype === "category" && item.options ? (
+                    {isCategory ? (
                       <select
                         id={inputId}
                         value={Number(current)}
                         onChange={(e) => onChange(item.column_name, Number(e.target.value))}
                         className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/20 focus:border-[var(--brand-primary)]"
                       >
-                        {item.options.map((opt) => (
+                        {item.options!.map((opt) => (
                           <option key={opt.value} value={opt.value}>
                             {opt.label}
                           </option>
                         ))}
                       </select>
                     ) : (
-                      <input
+                      <NumericField
                         id={inputId}
-                        type="number"
-                        min={item.min}
-                        max={item.max}
-                        step={item.dtype === "float" ? "any" : "1"}
-                        value={Number.isNaN(current) ? "" : current}
-                        onChange={(e) => {
-                          const parsed =
-                            item.dtype === "float"
-                              ? parseFloat(e.target.value)
-                              : parseInt(e.target.value, 10);
-                          onChange(item.column_name, Number.isNaN(parsed) ? 0 : parsed);
-                        }}
-                        className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/20 focus:border-[var(--brand-primary)]"
+                        item={item}
+                        value={current}
+                        placeholder={copy?.example ? `Contoh: ${copy.example}` : undefined}
+                        onChange={(next) => onChange(item.column_name, next)}
                       />
                     )}
-                    <p className="text-[10px] text-slate-400">
-                      Rentang: {item.min} – {item.max}
-                    </p>
                   </div>
                 );
               })}

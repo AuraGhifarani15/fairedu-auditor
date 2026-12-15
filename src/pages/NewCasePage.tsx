@@ -33,11 +33,9 @@ export function NewCasePage() {
 
   const [schemaData, setSchemaData] = useState<SchemaResponse | null>(null);
   const [units, setUnits] = useState<AcademicUnit[]>([]);
-  const [periods, setPeriods] = useState<AcademicPeriod[]>([]);
   const [staffUsers, setStaffUsers] = useState<User[]>([]);
   const [loadingInit, setLoadingInit] = useState(true);
 
-  const [caseCode, setCaseCode] = useState("");
   const [unitId, setUnitId] = useState<number | "">("");
   const [periodId, setPeriodId] = useState<number | "">("");
   const [assignedToId, setAssignedToId] = useState<number | "">("");
@@ -66,7 +64,6 @@ export function NewCasePage() {
         setSchemaData(schemaRes);
         setFeatures(buildDefaultFeatureValues(schemaRes.features));
         setUnits(unitsRes);
-        setPeriods(periodsRes);
 
         const defaultUnit =
           unitsRes.find((u) => u.id === user?.unit_id)?.id ?? unitsRes[0]?.id ?? "";
@@ -113,7 +110,7 @@ export function NewCasePage() {
       const created = await apiRequest<Assessment>("/api/v1/assess", {
         method: "POST",
         body: {
-          case_code: caseCode.trim() || null,
+          case_code: null,
           features,
           top_k_shap: 4,
           unit_id: unitId === "" ? null : Number(unitId),
@@ -171,7 +168,7 @@ export function NewCasePage() {
       <div className="bg-white rounded-2xl border border-[#E8EDF2] p-5">
         <h1 className="text-lg font-bold text-slate-800">Penilaian Kasus Mahasiswa Baru</h1>
         <p className="text-xs text-slate-500 mt-1">
-          Masukkan data akademik awal Semester 1 tanpa Nama, NIM, maupun Jenis Kelamin untuk membantu prioritas pendampingan.
+          Masukkan data akademik awal Semester 1 untuk membantu prioritas pendampingan.
         </p>
       </div>
 
@@ -186,47 +183,17 @@ export function NewCasePage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
               <label className="block text-[11.5px] font-medium text-slate-700 mb-1">
-                Kode Kasus Anonim (Opsional)
-              </label>
-              <input
-                type="text"
-                value={caseCode}
-                onChange={(e) => setCaseCode(e.target.value)}
-                placeholder="Kosongkan untuk kode otomatis"
-                className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/20"
-              />
-            </div>
-
-            <div>
-              <label className="block text-[11.5px] font-medium text-slate-700 mb-1">
-                Program Studi / Unit
+                Program Studi
               </label>
               <select
                 value={unitId}
                 onChange={(e) => setUnitId(Number(e.target.value))}
-                disabled={!isAdmin && user?.unit_id !== null}
+                disabled={!isAdmin && user?.unit_id != null}
                 className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white disabled:bg-slate-50"
               >
                 {units.map((u) => (
                   <option key={u.id} value={u.id}>
                     {u.code} — {u.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-[11.5px] font-medium text-slate-700 mb-1">
-                Periode Akademik
-              </label>
-              <select
-                value={periodId}
-                onChange={(e) => setPeriodId(Number(e.target.value))}
-                className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white"
-              >
-                {periods.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name} {p.is_active ? "(Aktif)" : ""}
                   </option>
                 ))}
               </select>
@@ -294,6 +261,9 @@ export function NewCasePage() {
                 <div>
                   <p className="text-xs text-slate-400">Kode Kasus Tersimpan</p>
                   <p className="text-base font-bold text-slate-800">{result.case_code}</p>
+                  <p className="text-[11px] text-slate-400 mt-0.5">
+                    Catat kode ini di daftar perwalian Anda agar mudah dicocokkan dengan mahasiswanya.
+                  </p>
                 </div>
                 <StatusBadge
                   label={
