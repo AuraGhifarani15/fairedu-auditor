@@ -1,57 +1,95 @@
-# FairEdu Auditor — Frontend Web SPA (`fairedu-web`)
+# FairEdu Auditor — Antarmuka Web (`fairedu-web`)
 
-Antarmuka web operasional berbasis **React + Vite + TypeScript + Tailwind CSS** untuk portal deteksi dini risiko akademik mahasiswa Semester 1 dan evaluasi pemerataan model AI (**FairEdu Auditor v2.0**).
+Repositori ini berisi aplikasi web frontend untuk **FairEdu Auditor**, portal deteksi dini risiko akademik mahasiswa Semester 1 sekaligus tampilan evaluasi pemerataan model AI. Proyek ini merupakan bagian dari Tugas Besar mata kuliah **ICT dan Islam** pada **Topik B: Sistem Audit dan Mitigasi Bias Algoritma pada Layanan Akademik**.
 
-Repositori ini merupakan lapisan Frontend Web SPA yang terpisah dari repositori Backend REST API & ML Engine (`fair-edu-model`).
+Seluruh logika API, autentikasi JWT, basis data, dan model machine learning berada pada repositori backend terpisah ([fair-edu-model](https://github.com/MuhammadFauzanL/fair-edu-model)).
 
 ---
 
-## Tautan Live & Terkait
+## Tim Pengembang
 
-- **Aplikasi Web Live (Vercel):** https://fairedu-auditor.vercel.app
-- **Backend REST API Live (Vercel `sin1`):** https://fairedu-auditor-api.vercel.app
-- **Repositori Backend & ML (`fair-edu-model`):** https://github.com/MuhammadFauzanL/fair-edu-model
+Program Studi Teknik Informatika, Fakultas Sains dan Teknologi, UIN Sunan Gunung Djati Bandung.
+
+| No | Nama Lengkap | Peran | Lingkup Tanggung Jawab |
+| :--- | :--- | :--- | :--- |
+| 1 | Muhammad Fauzan Lubada | Project Leader & Lead Software Engineer | Perancangan arsitektur sistem, pengembangan backend FastAPI dan pipeline ML, serta integrasi antarmuka web ke REST API. |
+| 2 | Aura Ghifarani | AI & Fairness Engineer, Data Engineer & Quality Assurance | Pengembangan modul fairness dan data, pengujian fungsional *end-to-end*, validasi form, dan pengecekan isolasi hak akses. |
+| 3 | Dione Raissa Ivana Matany | Sharia Compliance Analyst, UI/UX & Technical Writer | Penyelarasan prinsip etika Islam pada alur layanan, perancangan layar dan prototipe Figma, serta penyusunan laporan dan dokumentasi. |
+
+---
+
+## Tautan Proyek
+
+- **Aplikasi Web Live (Frontend):** https://fairedu-auditor.vercel.app
 - **Desain & Prototype Interaktif Figma:** https://www.figma.com/design/s2roVxtlfyx7IIomPdXa6t/FairEdu?node-id=10008-241
+- **Backend REST API Live:** https://fairedu-auditor-api.vercel.app
+- **Repositori Backend & ML (`fair-edu-model`):** https://github.com/MuhammadFauzanL/fair-edu-model
 
 ---
 
-## Tech Stack
+## Penerapan Prinsip Etika & Kontrol Akses di Antarmuka
 
-- **Framework & Bahasa:** React 19, TypeScript 5.8, Vite 6
-- **Styling & Tipografi:** Tailwind CSS 4, font **Poppins**
-- **Routing & Visualisasi:** React Router 7 (`React.lazy` + `Suspense` code splitting untuk halaman admin/audit), Recharts, Lucide Icons + custom SVG icons
-- **Komunikasi API:** REST JSON + JWT Bearer Token (`src/lib/api.ts`), cache in-memory untuk skema fitur (`/api/v1/schema`), dan sinkronisasi notifikasi real-time berbasis aktivitas akun
+Antarmuka web dirancang agar prinsip keadilan, penjagaan kehormatan/privasi (*Hifz al-Irdh*), amanah data, dan pencegahan mudarat (*La Dharar*) bekerja melalui batasan alur pengguna, bukan lewat tempelan label di layar:
 
----
-
-## Fitur Utama & RBAC 3 Tingkat
-
-1. **Dosen Wali (`staff`):**
-   - Isolasi data per akun (hanya melihat & memproses kasus miliknya sendiri).
-   - Formulir penilaian anonim 10 fitur Semester 1 (tanpa PII/Gender, dukungan desimal koma/titik, tooltip penjelasan skala, pemilihan 12 Program Studi, kode kasus otomatis).
-   - Grafik faktor utama pendorong/penurun risiko (*TreeSHAP*), penguncian keputusan awal setelah disimpan, **Simulator Intervensi (*What-If*)**, timeline tindak lanjut kasus, notifikasi aktivitas lonceng (WIB), dan tombol **Ajukan Koreksi Data** di halaman Detail Kasus.
-2. **Admin Pengelola / Kaprodi (`manager_admin`):**
-   - Seluruh fitur operasional ditambah rekap beban pendampingan per dosen wali, menu antrean **Ajuan Koreksi**, edit 10 input kasus (otomatis re-inferensi + pencatatan riwayat revisi), unggah massal CSV anonim, ekspor laporan CSV/PDF, Data Master (12 Program Studi & Periode Akademik), Manajemen Akun Dosen Wali + tiket lupa sandi, serta **Evaluasi & Dampak Mitigasi Model AI**.
-3. **Admin Sistem (`system_admin`):**
-   - Akses penuh ditambah Manajemen Akun lintas 3 role, **Identitas & Tampilan Portal** (ubah nama, warna primer, unggah logo persisten), Matriks Role & Hak Akses, Log Aktivitas Sistem (*append-only*), serta halaman Kesehatan & Integritas Sistem (status DB & SHA-256 artefak ML).
+- **Input Anonim Tanpa PII:** Formulir penilaian baru hanya menerima 10 indikator akademik dan administrasi Semester 1 tanpa kolom Nama, NIM, atau Gender. Kode kasus dibuat otomatis oleh sistem, dan fitur biner dikirim sesuai tipe skema backend.
+- **Pemisahan Audiens per Peran:**
+  - Dosen Wali (`staff`) bekerja di ruang operasional pendampingan yang bersih dari metrik statistik model maupun kode teknis developer.
+  - Halaman evaluasi model, perbandingan metode mitigasi, dan riwayat audit hanya terbuka bagi Kaprodi / Penjaminan Mutu (`manager_admin`) dan Admin Sistem (`system_admin`).
+- **Pendukung Keputusan Manusia (*Human-in-the-Loop*):** Skor risiko dan grafik faktor utama (*TreeSHAP*) ditampilkan sebagai bahan pertimbangan awal. Setelah keputusan pendampingan ditetapkan dan disimpan pada layar hasil, catatan dikunci dari klik ulang; koreksi data kasus oleh dosen wali diajukan lewat mekanisme permintaan koreksi di halaman detail kasus.
+- **Tanpa Tautan Developer di Layar Pengguna:** Tautan Swagger/OpenAPI maupun rincian teknis internal sistem tidak dipajang di menu operasional pengguna biasa.
 
 ---
 
-## Struktur Direktori (`src/`)
+## Ruang Lingkup Halaman per Role
+
+1. **Halaman Autentikasi Publik:** Masuk (`/login`), pengajuan lupa kata sandi berbasis tiket admin (`/forgot-password`), dan halaman wajib ganti sandi saat login pertama (`/force-change-password`).
+2. **Dosen Wali (`staff`):**
+   - Ringkasan beban kasus pribadi & notifikasi aktivitas berzona waktu WIB (`/dashboard`).
+   - Penilaian kasus baru (`/cases/new`) dengan keterangan skala pada ikon bantuan, dukungan input desimal koma/titik, dan pilihan 12 program studi.
+   - Daftar & detail kasus milik sendiri (`/cases`, `/cases/:caseCode`), catatan tindak lanjut konseling, serta tombol **Ajukan Koreksi Data**.
+   - Simulator skenario *What-If* (`/simulator`) tanpa menyimpan ke basis data.
+3. **Admin Pengelola / Kaprodi (`manager_admin`):**
+   - Seluruh akses operasional ditambah pantauan rekap kasus lintas dosen wali.
+   - Antrean persetujuan **Ajuan Koreksi** (`/correction-requests`), edit input kasus (yang otomatis memicu prediksi ulang dari backend), pengalihan pemilik kasus, unggah massal CSV anonim (`/cases/batch-upload`), dan ekspor laporan CSV/PDF (`/reports`).
+   - Pengelolaan data master program studi (`/master/units`), periode akademik (`/master/periods`), akun dosen wali & tiket lupa sandi (`/users/staff`).
+   - Panel **Evaluasi Model** (`/audit/model-evaluation`) dan **Dampak Mitigasi & Riwayat** (`/audit/mitigation-impact`).
+4. **Admin Sistem (`system_admin`):**
+   - Seluruh akses pengelola ditambah manajemen akun lintas 3 role (`/admin/users`), pengaturan nama/warna/logo portal (`/admin/branding`), matriks hak akses (`/admin/roles`), log aktivitas sistem (`/admin/activity-logs`), serta status database & integritas artefak ML (`/admin/system-health`).
+
+---
+
+## Arsitektur Dependensi & Integrasi API
+
+### Dependensi Utama (`package.json`)
+
+- **Inti UI & Bahasa:** `react` (`^19.1.0`), `react-dom` (`^19.1.0`), `typescript` (`~5.8.3`), `vite` (`^6.3.5`)
+- **Styling & Tipografi:** `tailwindcss` (`^4.1.4`), `@tailwindcss/vite` (`^4.1.4`), font **Poppins**
+- **Navigasi & Visualisasi:** `react-router-dom` (`^7.6.0`, dilengkapi `React.lazy` untuk memecah bundel halaman admin/audit), `recharts` (`^2.15.3`), `lucide-react` (`^0.511.0`)
+
+### Komunikasi dengan Backend REST API
+
+- Seluruh permintaan HTTP dipusatkan di `src/lib/api.ts` mengarah ke `VITE_API_BASE_URL` dengan header `Authorization: Bearer <token>`.
+- Halaman dilindungi oleh komponen *route guard* (`src/components/RouteGuards.tsx`) agar pengguna dengan hak akses tidak sesuai langsung diarahkan ke `/403`, serta memaksa pengalihan ke `/force-change-password` apabila flag ganti sandi aktif.
+- Skema fitur dari `GET /api/v1/schema` di-cache di memori agar perpindahan antara halaman Penilaian Kasus dan Simulator berlangsung cepat, dan pesan error validasi `HTTP 422` dipetakan langsung ke masing-masing kolom input.
+- Kelompok endpoint yang dikonsumsi meliputi `/api/v1/settings/branding`, `/api/v1/auth/*`, `/api/v1/profile/*`, `/api/v1/dashboard/summary`, `/api/v1/assess*`, `/api/v1/assessments*`, `/api/v1/correction-requests`, `/api/v1/manage/*`, `/api/v1/master/*`, `/api/v1/audit/*`, `/api/v1/reports/export`, dan `/api/v1/admin/*` (rincian skema lengkap tersedia pada repositori `fair-edu-model`).
+
+---
+
+## Struktur Direktori
 
 ```text
 fairedu-web/
-├── index.html
+├── index.html                   # Dokumen utama & pemuatan font Poppins
 ├── .env.example                 # Template VITE_API_BASE_URL
-├── vercel.json                  # SPA fallback rewrite untuk Vercel
-├── public/_redirects            # SPA fallback opsional untuk Cloudflare Pages
+├── vercel.json                  # Aturan rewrite SPA untuk Vercel
+├── public/_redirects            # Aturan fallback opsional untuk Cloudflare Pages
 ├── src/
-│   ├── App.tsx                  # Definisi rute, RBAC route guards, & lazy loading
-│   ├── layouts/AppLayout.tsx    # Shell sidebar dinamis per role + topbar + jam WIB
+│   ├── App.tsx                  # Definisi rute, route guards per role, & lazy loading
+│   ├── layouts/AppLayout.tsx    # Kerangka sidebar dinamis per role, topbar, & jam WIB
 │   ├── context/                 # AuthContext, BrandingContext, ToastContext
 │   ├── components/              # FeatureFormSections, NotificationBell, AuthSplitLayout, RouteGuards, ui, icons
 │   ├── lib/                     # api.ts, format.ts, notifications.ts
-│   ├── types/api.ts             # Kontrak tipe TypeScript respons backend
+│   ├── types/api.ts             # Definisi tipe TypeScript kontrak JSON backend
 │   └── pages/
 │       ├── auth/                # LoginPage, ForgotPasswordPage, ForceChangePasswordPage
 │       ├── admin/               # AdminBrandingPage, AdminRolesPage, AdminActivityLogsPage, AdminSystemHealthPage
@@ -61,28 +99,36 @@ fairedu-web/
 
 ---
 
-## Prasyarat & Menjalankan Secara Lokal
+## Instalasi Lokal & Build
 
-- **Prasyarat:** `Node.js >= 20` dan `npm >= 10`.
-- Pastikan backend FastAPI sudah berjalan lokal di `http://127.0.0.1:8000` (atau arahkan ke URL backend live).
+### Prasyarat
 
-1. **Salin berkas environment:**
-   ```bash
-   cp .env.example .env
-   ```
-   *(Windows PowerShell: `Copy-Item .env.example .env`)*
-   Sesuaikan `VITE_API_BASE_URL` di `.env`:
-   - Lokal: `VITE_API_BASE_URL=http://127.0.0.1:8000`
-   - Produksi live: `VITE_API_BASE_URL=https://fairedu-auditor-api.vercel.app`
+- **Node.js `>= 20`** dan **`npm >= 10`**
+- Server backend FastAPI berjalan di `http://127.0.0.1:8000` (atau menggunakan URL API produksi).
 
-2. **Pasang dependensi & jalankan server pengembangan:**
+### Langkah Menjalankan
+
+1. **Salin dan sesuaikan berkas environment:**
+   - Linux / macOS:
+     ```bash
+     cp .env.example .env
+     ```
+   - Windows PowerShell:
+     ```powershell
+     Copy-Item .env.example .env
+     ```
+   Atur `VITE_API_BASE_URL` di `.env`:
+   - Backend lokal: `VITE_API_BASE_URL=http://127.0.0.1:8000`
+   - Backend produksi: `VITE_API_BASE_URL=https://fairedu-auditor-api.vercel.app`
+
+2. **Pasang dependensi dan jalankan server pengembangan:**
    ```bash
    npm install
    npm run dev
    ```
-   Aplikasi akan berjalan di `http://localhost:5173`.
+   Buka `http://localhost:5173` di browser.
 
-3. **Pemeriksaan TypeScript & Build Produksi:**
+3. **Pemeriksaan tipe TypeScript dan build produksi:**
    ```bash
    npx tsc --noEmit
    npm run build
@@ -102,12 +148,19 @@ fairedu-web/
 
 ---
 
-## Panduan Deployment Produksi (Vercel)
+## Deployment Produksi (Vercel)
 
 1. Import repositori `fairedu-web` ke Vercel dengan pengaturan:
    - **Framework Preset:** `Vite`
    - **Build Command:** `npm run build`
    - **Output Directory:** `dist`
-2. Tambahkan Environment Variable di Vercel Project Settings:
+2. Tambahkan Environment Variable di pengaturan proyek Vercel:
    - `VITE_API_BASE_URL=https://fairedu-auditor-api.vercel.app`
-3. Routing SPA (`/dashboard`, `/cases/:caseCode`, dll.) ditangani otomatis oleh `vercel.json`.
+3. Routing sisi klien (seperti `/dashboard` atau `/cases/:caseCode`) diteruskan otomatis ke `index.html` melalui `vercel.json`.
+
+---
+
+## Keterbatasan & Pernyataan Penggunaan AI
+
+1. **Fungsi Alat Bantu:** Seluruh prediksi dan visualisasi faktor risiko di antarmuka ini berasal dari model prototipe yang dilatih pada dataset Portugal (UCI ID 697) dan berstatus tinjauan manual wajib. Hasil pada layar dimaksudkan untuk membantu prioritas pendampingan dosen wali, bukan keputusan kelulusan atau penetapan sanksi otomatis.
+2. **Deklarasi Transparansi Penggunaan AI (Pasal 7.2 Panduan Tugas Besar):** Asisten AI generatif dimanfaatkan sebagai alat bantu dalam penyusunan komponen React, penataan style Tailwind CSS, pemetaan tipe TypeScript, dan perapian dokumentasi. Alur antarmuka, kesesuaian dengan prototipe Figma, serta pengujian fungsional peran diperiksa dan diverifikasi oleh tim pengembang.
